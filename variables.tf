@@ -14,6 +14,13 @@ EOT
       read = optional(string)
     }))
   }))
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.web_pubsub_private_link_resource_lookup : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.web_pubsub_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
 }
 
